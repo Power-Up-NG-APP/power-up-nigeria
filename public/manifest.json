@@ -1,0 +1,32 @@
+{
+  "name": "Voltify — Electricity & STS Tokens",
+  "short_name": "Voltify",
+  "description": "Buy electricity, generate STS tokens and manage meters across all 12 Nigerian DisCos. Engineered by Pope Technologies.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0F1D",
+  "theme_color": "#0A0F1D",
+  "categories": ["finance", "utilities"],
+  "icons": [
+    {
+      "src": "/icons/voltify-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/voltify-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/voltify-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
