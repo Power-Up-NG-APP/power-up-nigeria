@@ -128,3 +128,12 @@ export function ChevronIcon(props: P) {
     </svg>
   );
 }
+
+export function TrashIcon(props: P) {
+  return (
+    <svg {...base(props)}>
+      <path d="M4.5 7.2h15M9.2 3.8h5.6l1 3.4H8.2l1-3.4Z" />
+      <path d="m7 7.2.8 12.2h8.4L17 7.2M10 10.5v5.8M14 10.5v5.8" />
+    </svg>
+  );
+}
