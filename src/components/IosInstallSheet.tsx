@@ -17,6 +17,7 @@ export function IosInstallSheet() {
       const t = setTimeout(() => setOpen(true), 1800);
       return () => clearTimeout(t);
     }
+    return undefined;
   }, []);
 
   if (!open) return null;

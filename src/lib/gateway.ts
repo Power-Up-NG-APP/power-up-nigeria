@@ -44,7 +44,7 @@ export async function verifyMeter(
   if (!getDisco(disco)) throw new Error("Select a distribution company.");
   const h = hash(disco + digits);
   const bands: Band[] = ["A", "A", "B", "C", "D", "E"];
-  const band = bands[h % bands.length];
+  const band = bands[h % bands.length] ?? "C";
   const result: VerifyResult = {
     customerName: `${FIRST[h % FIRST.length]} ${LAST[(h >> 3) % LAST.length]}`.toUpperCase(),
     address: `${(h % 240) + 1} ${STREET[(h >> 5) % STREET.length]}`,

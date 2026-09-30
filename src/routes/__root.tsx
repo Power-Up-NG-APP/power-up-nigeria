@@ -15,6 +15,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { IosInstallSheet } from "@/components/IosInstallSheet";
 import { BoltIcon } from "@/components/icons";
 import { PopeBadge } from "@/components/PopeBadge";
+import { registerVoltifyPwa } from "@/lib/pwa";
 
 function NotFoundComponent() {
   return (
@@ -147,6 +148,10 @@ function AppHeader() {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  useEffect(() => {
+    void registerVoltifyPwa();
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
