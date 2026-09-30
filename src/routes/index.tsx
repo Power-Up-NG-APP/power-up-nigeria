@@ -155,11 +155,11 @@ function Dashboard() {
                       {t.disco} · {naira(t.amount)} · {t.units} kWh
                     </p>
                     <p className="token-type truncate text-sm font-bold text-success">
-                      {formatToken(t.token!)}
+                      {formatToken(t.token ?? "")}
                     </p>
                   </div>
                   <button
-                    onClick={() => copy(t.token!)}
+                    onClick={() => copy(t.token ?? "")}
                     className="btn-ghost !min-h-10 !px-3 !text-[0.7rem]"
                   >
                     <CopyIcon width={16} height={16} />
