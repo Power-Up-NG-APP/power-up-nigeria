@@ -32,7 +32,7 @@ function AiHub() {
   const [pump, setPump] = useState(2);
   const [lighting, setLighting] = useState(6);
   const [tv, setTv] = useState(5);
-  const selected = ISSUES[issue];
+  const selected = ISSUES[issue] ?? ISSUES.Reject;
   const dailyKwh = useMemo(() => +(ac * 1.1 + freezer * 0.12 + pump * 0.75 + lighting * 0.08 + tv * 0.1).toFixed(1), [ac, freezer, pump, lighting, tv]);
   const monthlyKwh = +(dailyKwh * 30).toFixed(0);
   const monthlyCost = +(monthlyKwh * BAND_TARIFFS[band].rate).toFixed(0);

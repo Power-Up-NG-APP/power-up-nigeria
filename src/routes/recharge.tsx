@@ -89,7 +89,7 @@ function Recharge() {
         serviceFee: breakdown.serviceFee,
         units: breakdown.units,
         band: result.band,
-        token: nextToken ?? undefined,
+        ...(nextToken ? { token: nextToken } : {}),
         status: "successful",
         method,
         createdAt: new Date().toISOString(),

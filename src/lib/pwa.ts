@@ -1,3 +1,5 @@
+/// <reference types="vite-plugin-pwa/client" />
+
 export async function registerVoltifyPwa() {
   if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
 
@@ -11,7 +13,12 @@ export async function registerVoltifyPwa() {
     hostname.endsWith(".lovableproject-dev.com") ||
     hostname === "beta.lovable.dev" ||
     hostname.endsWith(".beta.lovable.dev");
-  const inFrame = window.self !== window.top;
+  let inFrame = false;
+  try {
+    inFrame = window.self !== window.top;
+  } catch {
+    inFrame = true;
+  }
   const shouldRegister = import.meta.env.PROD;
 
   if (!shouldRegister || isPreviewHost || inFrame || window.location.search.includes("sw=off")) {
