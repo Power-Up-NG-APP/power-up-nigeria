@@ -179,7 +179,7 @@ function Recharge() {
             </div>
             <p className="mt-2 text-xs text-muted-foreground">Try any 11 or 13 digit number for the mock lookup.</p>
           </div>
-          <button onClick={verify} disabled={busy || (meterNumber.length !== 11 && meterNumber.length !== 13)} className="btn-primary w-full">
+          <button onClick={verify} disabled={busy || meterNumber.length === 0} className="btn-primary w-full">
             {busy ? "Verifying meter…" : "Verify customer"}
             {!busy && <ChevronIcon width={18} height={18} />}
           </button>
