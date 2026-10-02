@@ -169,7 +169,7 @@ function Recharge() {
             <div className="relative">
               <input
                 inputMode="numeric"
-                value={formatMeter(meterNumber)}
+                value={meterNumber}
                 onChange={(e) => setMeterNumber(e.target.value.replace(/\D/g, ""))}
                 placeholder="11 or 13 digits"
                 className="field token-type pr-12"
