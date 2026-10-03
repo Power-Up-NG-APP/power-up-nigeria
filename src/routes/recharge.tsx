@@ -58,7 +58,7 @@ function Recharge() {
     setBusy(true);
     setError("");
     try {
-      const verified = await verifyMeter(disco, meterNumber, accountType);
+      const verified = await verifyMeter(disco, meterNumber.replace(/\D/g, ""), accountType);
       setResult(verified);
       setStep("amount");
     } catch (e) {
