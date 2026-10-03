@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { z } from "zod";
 import { BandBadgeIcon, BoltIcon, ChevronIcon, KeypadIcon, MeterBoxIcon } from "@/components/icons";
 import { SponsorCard } from "@/components/SponsorCard";
@@ -49,6 +49,7 @@ function Recharge() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [flipped, setFlipped] = useState(false);
+  const meterInputRef = useRef<HTMLInputElement>(null);
 
   const total = accountType === "postpaid" && result?.minimumPayment ? Math.max(amount, result.minimumPayment) : amount;
   const breakdown = computeBreakdown(total, result?.band ?? "C");
@@ -58,7 +59,8 @@ function Recharge() {
     setBusy(true);
     setError("");
     try {
-      const verified = await verifyMeter(disco, meterNumber, accountType);
+      const enteredMeter = meterInputRef.current?.value ?? meterNumber;
+      const verified = await verifyMeter(disco, enteredMeter.replace(/\D/g, ""), accountType);
       setResult(verified);
       setStep("amount");
     } catch (e) {
@@ -169,6 +171,7 @@ function Recharge() {
             <div className="relative">
               <input
                 inputMode="numeric"
+                ref={meterInputRef}
                 value={meterNumber}
                 onChange={(e) => setMeterNumber(e.target.value.replace(/\D/g, ""))}
                 placeholder="11 or 13 digits"
