@@ -4,6 +4,7 @@ import { BAND_TARIFFS, DISCOS, getDisco, naira } from "@/lib/discos";
 import { formatToken } from "@/lib/gateway";
 import { useSavedMeters, useTransactions } from "@/lib/store";
 import { SponsorCard } from "@/components/SponsorCard";
+import { DiscoLogo } from "@/components/DiscoLogo";
 import {
   BoltIcon,
   ChevronIcon,
@@ -112,11 +113,9 @@ function Dashboard() {
                 className="glass-card tactile w-56 shrink-0 p-4"
               >
                 <div className="flex items-center justify-between">
-                  <span
-                    className="rounded-lg px-2 py-0.5 text-[0.65rem] font-black"
-                    style={{ background: getDisco(m.disco)?.hue + "22", color: getDisco(m.disco)?.hue }}
-                  >
-                    {m.disco}
+                  <span className="flex items-center gap-2">
+                    <DiscoLogo code={m.disco} className="size-7" />
+                    <span className="text-[0.65rem] font-black text-primary">{m.disco}</span>
                   </span>
                   <span className="text-[0.65rem] font-bold text-success">
                     {BAND_TARIFFS[m.band].label}
@@ -204,12 +203,7 @@ function Dashboard() {
               search={{ disco: d.code }}
               className="glass-card tactile flex items-center gap-2 p-3"
             >
-              <span
-                className="grid size-9 shrink-0 place-items-center rounded-lg text-[0.7rem] font-black"
-                style={{ background: d.hue + "22", color: d.hue }}
-              >
-                {d.short}
-              </span>
+              <DiscoLogo code={d.code} className="h-10 w-12" />
               <span className="min-w-0">
                 <span className="block truncate text-[0.72rem] font-extrabold">{d.code}</span>
                 <span className="block truncate text-[0.62rem] text-muted-foreground">

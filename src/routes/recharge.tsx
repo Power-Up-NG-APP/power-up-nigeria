@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { z } from "zod";
 import { BandBadgeIcon, BoltIcon, ChevronIcon, KeypadIcon, MeterBoxIcon } from "@/components/icons";
 import { SponsorCard } from "@/components/SponsorCard";
+import { DiscoLogo } from "@/components/DiscoLogo";
 import { BAND_TARIFFS, DISCOS, computeBreakdown, getDisco, naira, type Band } from "@/lib/discos";
 import { formatMeter, formatToken, generateToken, processPayment, verifyMeter, type VerifyResult } from "@/lib/gateway";
 import { recordSpend, useSavedMeters, useTransactions } from "@/lib/store";
@@ -159,9 +160,12 @@ function Recharge() {
           </div>
           <div>
             <label className="mb-2 block text-xs font-bold uppercase tracking-widest text-muted-foreground">Distribution company</label>
-            <select value={disco} onChange={(e) => setDisco(e.target.value)} className="field appearance-none">
-              {DISCOS.map((d) => <option key={d.code} value={d.code}>{d.code} — {d.name}</option>)}
-            </select>
+            <div className="flex items-center gap-3">
+              <DiscoLogo code={disco} className="h-13 w-16" />
+              <select value={disco} onChange={(e) => setDisco(e.target.value)} className="field appearance-none">
+                {DISCOS.map((d) => <option key={d.code} value={d.code}>{d.code} — {d.name}</option>)}
+              </select>
+            </div>
             <p className="mt-2 text-xs text-muted-foreground">{currentDisco?.coverage}</p>
           </div>
           <div>
