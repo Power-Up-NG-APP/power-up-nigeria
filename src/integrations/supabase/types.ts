@@ -14,13 +14,183 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      profiles: {
+        Row: {
+          created_at: string
+          full_name: string | null
+          phone_number: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          full_name?: string | null
+          phone_number?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          full_name?: string | null
+          phone_number?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      saved_meters: {
+        Row: {
+          account_type: string
+          band: string
+          created_at: string
+          customer_name: string
+          disco: string
+          id: string
+          last_recharged: string | null
+          low_unit_threshold: number
+          meter_number: string
+          nickname: string
+          total_spend: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_type: string
+          band: string
+          created_at?: string
+          customer_name: string
+          disco: string
+          id?: string
+          last_recharged?: string | null
+          low_unit_threshold?: number
+          meter_number: string
+          nickname: string
+          total_spend?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_type?: string
+          band?: string
+          created_at?: string
+          customer_name?: string
+          disco?: string
+          id?: string
+          last_recharged?: string | null
+          low_unit_threshold?: number
+          meter_number?: string
+          nickname?: string
+          total_spend?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      transaction_pins: {
+        Row: {
+          created_at: string
+          failed_attempts: number
+          locked_until: string | null
+          pin_hash: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          failed_attempts?: number
+          locked_until?: string | null
+          pin_hash: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          failed_attempts?: number
+          locked_until?: string | null
+          pin_hash?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      transactions: {
+        Row: {
+          account_type: string
+          amount: number
+          band: string
+          created_at: string
+          customer_name: string
+          disco: string
+          id: string
+          meter_number: string
+          method: string
+          reference: string
+          service_fee: number
+          status: string
+          token: string | null
+          units: number
+          updated_at: string
+          user_id: string
+          vat: number
+        }
+        Insert: {
+          account_type: string
+          amount: number
+          band: string
+          created_at?: string
+          customer_name: string
+          disco: string
+          id: string
+          meter_number: string
+          method: string
+          reference: string
+          service_fee?: number
+          status: string
+          token?: string | null
+          units?: number
+          updated_at?: string
+          user_id: string
+          vat?: number
+        }
+        Update: {
+          account_type?: string
+          amount?: number
+          band?: string
+          created_at?: string
+          customer_name?: string
+          disco?: string
+          id?: string
+          meter_number?: string
+          method?: string
+          reference?: string
+          service_fee?: number
+          status?: string
+          token?: string | null
+          units?: number
+          updated_at?: string
+          user_id?: string
+          vat?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_transaction_pin: { Args: { p_user_id: string }; Returns: boolean }
+      set_transaction_pin: {
+        Args: {
+          current_pin_input?: string
+          p_user_id: string
+          pin_input: string
+        }
+        Returns: undefined
+      }
+      verify_transaction_pin: {
+        Args: { p_user_id: string; pin_input: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
