@@ -178,12 +178,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      has_transaction_pin: { Args: never; Returns: boolean }
+      has_transaction_pin: { Args: { p_user_id: string }; Returns: boolean }
       set_transaction_pin: {
-        Args: { current_pin_input?: string; pin_input: string }
+        Args: {
+          current_pin_input?: string
+          p_user_id: string
+          pin_input: string
+        }
         Returns: undefined
       }
-      verify_transaction_pin: { Args: { pin_input: string }; Returns: boolean }
+      verify_transaction_pin: {
+        Args: { p_user_id: string; pin_input: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
