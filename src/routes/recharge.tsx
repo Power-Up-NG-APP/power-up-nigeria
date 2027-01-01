@@ -11,15 +11,14 @@ import { recordSpend, useSavedMeters, useTransactions } from "@/lib/store";
 const searchSchema = z.object({
   disco: z.string().optional(),
   meter: z.string().optional(),
-  verify: z.boolean().optional(),
 });
 
 export const Route = createFileRoute("/recharge")({
   validateSearch: searchSchema,
   head: () => ({
     meta: [
-      { title: "Recharge — Voltify" },
-      { name: "description", content: "Verify a Nigerian meter and simulate a prepaid token or postpaid bill payment." },
+      { title: "Recharge — Voltify Demo" },
+      { name: "description", content: "Run a simulated meter lookup and demo recharge. No money is collected and no real token is issued." },
       { property: "og:title", content: "Recharge — Voltify" },
       { property: "og:description", content: "Buy STS tokens and settle utility bills across all 12 Nigerian DisCos." },
     ],
@@ -50,6 +49,7 @@ function Recharge() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [flipped, setFlipped] = useState(false);
+  const [tokenCopied, setTokenCopied] = useState(false);
   const meterInputRef = useRef<HTMLInputElement>(null);
 
   const total = accountType === "postpaid" && result?.minimumPayment ? Math.max(amount, result.minimumPayment) : amount;
@@ -117,11 +117,19 @@ function Recharge() {
   };
 
   const copyToken = async () => {
-    if (token) await navigator.clipboard.writeText(token);
+    if (!token) return;
+    try {
+      await navigator.clipboard.writeText(token);
+      setTokenCopied(true);
+      setError("");
+      window.setTimeout(() => setTokenCopied(false), 1600);
+    } catch {
+      setError("Couldn’t copy the demo token. Try selecting it instead.");
+    }
   };
 
   const shareReceipt = () => {
-    const text = `Voltify receipt\n${currentDisco?.name}\n${result?.customerName}\n${naira(total)} · ${reference}${token ? `\nSTS token: ${formatToken(token)}` : ""}\nEngineered by Pope Technologies`;
+    const text = `VOLTIFY DEMO RECEIPT — SIMULATED ONLY\nNo payment was made and no real electricity token was issued.\n${currentDisco?.name}\n${result?.customerName}\n${naira(total)} · ${reference}${token ? `\nDemo token (not valid for vending): ${formatToken(token)}` : ""}\nEngineered by Pope Technologies`;
     if (navigator.share) void navigator.share({ title: "Voltify receipt", text });
     else window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   };
@@ -137,9 +145,9 @@ function Recharge() {
     <div className="space-y-5 pb-6">
       <div className="flex items-end justify-between">
         <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-primary">Recharge</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-primary">Recharge · DEMO</p>
           <h1 className="mt-1 text-2xl font-black tracking-tight">
-            {step === "receipt" ? "Payment complete" : "Buy electricity"}
+            {step === "receipt" ? "Demo complete" : "Try a demo recharge"}
           </h1>
         </div>
         <span className="text-xs font-bold text-muted-foreground">{step === "details" ? "1" : step === "amount" ? "2" : step === "payment" ? "3" : "4"}/4</span>
@@ -176,7 +184,7 @@ function Recharge() {
               <input
                 inputMode="numeric"
                 ref={meterInputRef}
-                value={meterNumber}
+                value={formatMeter(meterNumber)}
                 onChange={(e) => setMeterNumber(e.target.value.replace(/\D/g, ""))}
                 placeholder="11 or 13 digits"
                 className="field token-type pr-12"
@@ -184,7 +192,7 @@ function Recharge() {
               />
               <MeterBoxIcon width={21} height={21} className="absolute right-4 top-3.5 text-muted-foreground" />
             </div>
-            <p className="mt-2 text-xs text-muted-foreground">Try any 11 or 13 digit number for the mock lookup.</p>
+            <p className="mt-2 text-xs text-muted-foreground">Demo lookup only. Any 11- or 13-digit number gets sample details; no DisCo is contacted.</p>
           </div>
           <button type="button" onClick={() => void verify()} disabled={busy} className="btn-primary w-full">
             {busy ? "Verifying meter…" : "Verify customer"}
@@ -200,13 +208,13 @@ function Recharge() {
             <div className={`relative min-h-40 transition-transform duration-500 [transform-style:preserve-3d] ${flipped ? "[transform:rotateY(180deg)]" : ""}`}>
               <div className="glow-card absolute inset-0 p-4 [backface-visibility:hidden]">
                 <div className="flex items-start justify-between">
-                  <div><p className="text-xs font-bold uppercase tracking-widest text-primary">Customer verified</p><p className="mt-2 text-lg font-black">{result.customerName}</p><p className="mt-1 text-xs text-muted-foreground">{result.address}</p></div>
+                  <div><p className="text-xs font-bold uppercase tracking-widest text-primary">Sample demo lookup</p><p className="mt-2 text-lg font-black">{result.customerName}</p><p className="mt-1 text-xs text-muted-foreground">{result.address} · not verified with the DisCo</p></div>
                   <BandBadgeIcon className="text-success" />
                 </div>
                 <div className="mt-4 flex items-center justify-between text-xs"><span className="token-type text-muted-foreground">{result.meterNumber}</span><span className="font-black text-success">Band {result.band} · {naira(result.rate)}/kWh</span></div>
               </div>
               <div className="glow-card absolute inset-0 p-4 [backface-visibility:hidden] [transform:rotateY(180deg)]">
-                <p className="text-xs font-bold uppercase tracking-widest text-primary">Supply profile</p><p className="mt-3 text-2xl font-black">{BAND_TARIFFS[result.band].supply}</p><p className="mt-1 text-sm text-muted-foreground">Current estimated tariff for {currentDisco?.name}.</p>
+                <p className="text-xs font-bold uppercase tracking-widest text-primary">Sample supply profile</p><p className="mt-3 text-2xl font-black">{BAND_TARIFFS[result.band].supply}</p><p className="mt-1 text-sm text-muted-foreground">Illustrative estimate only; not a live tariff lookup for {currentDisco?.name}.</p>
               </div>
             </div>
           </button>
@@ -234,8 +242,8 @@ function Recharge() {
           <div className="glass-card p-4"><p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Paying</p><div className="mt-2 flex justify-between"><span className="font-bold">{currentDisco?.code} · {result.customerName}</span><span className="font-black text-primary">{naira(total)}</span></div></div>
           <div className="space-y-2"><p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Payment method</p>{["Debit card", "USSD", "Bank transfer", "Voltify wallet"].map((option) => <button key={option} onClick={() => setMethod(option)} className={`flex w-full items-center justify-between rounded-xl border p-4 text-left text-sm font-bold ${method === option ? "border-primary bg-primary/10" : "border-border bg-secondary"}`}><span>{option}</span><span className={`size-4 rounded-full border-2 ${method === option ? "border-primary bg-primary" : "border-muted-foreground"}`} /></button>)}</div>
           <div><label className="mb-2 block text-xs font-bold uppercase tracking-widest text-muted-foreground">Save this meter (optional)</label><input value={nickname} onChange={(e) => setNickname(e.target.value)} placeholder="e.g. Home — IKEDC" className="field" /></div>
-          <p className="text-xs leading-5 text-muted-foreground">This is a safe payment simulation. No card or bank details are collected.</p>
-          <div className="flex gap-2"><button onClick={() => setStep("amount")} className="btn-ghost flex-1">Back</button><button onClick={pay} disabled={busy} className="btn-primary flex-1">{busy ? "Processing…" : `Pay ${naira(total)}`}</button></div>
+          <p className="rounded-xl border border-primary/30 bg-primary/10 p-3 text-xs leading-5 text-primary"><strong>DEMO ONLY.</strong> No money is collected, no card or bank details are requested, and no real bill or token is processed.</p>
+          <div className="flex gap-2"><button onClick={() => setStep("amount")} className="btn-ghost flex-1">Back</button><button onClick={pay} disabled={busy} className="btn-primary flex-1">{busy ? "Simulating…" : `Simulate ${naira(total)}`}</button></div>
           {error && <p className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs font-semibold text-destructive">{error}</p>}
         </section>
       )}
@@ -244,10 +252,10 @@ function Recharge() {
         <section className="space-y-4">
           <div className="glow-card p-5 text-center">
             <div className="mx-auto grid size-14 place-items-center rounded-full bg-success/15 text-success"><BoltIcon width={28} height={28} /></div>
-            <p className="mt-3 text-xs font-bold uppercase tracking-widest text-success">Payment successful</p>
+            <p className="mt-3 text-xs font-bold uppercase tracking-widest text-success">Demo transaction complete</p>
             <p className="mt-1 text-3xl font-black">{naira(total)}</p>
-            <p className="mt-1 text-xs text-muted-foreground">{reference} · {new Date().toLocaleString("en-NG")}</p>
-            {token ? <div className="mt-5 rounded-2xl bg-black/30 p-4"><p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Your STS token</p><p className="token-type mt-3 break-words text-lg font-bold leading-8 text-success">{formatToken(token)}</p><button onClick={copyToken} className="btn-primary mt-4 w-full"><KeypadIcon width={18} height={18} /> Copy token</button></div> : <div className="mt-5 rounded-xl bg-success/10 p-3 text-left text-xs"><strong>Clearance receipt ready.</strong> Your postpaid settlement has been recorded against this account.</div>}
+            <p className="mt-1 text-xs text-muted-foreground">SIMULATED · no payment made · {reference} · {new Date().toLocaleString("en-NG")}</p>
+            {token ? <div className="mt-5 rounded-2xl bg-black/30 p-4"><p className="text-xs font-bold uppercase tracking-widest text-primary">Demo token · not valid for vending</p><p className="token-type mt-3 break-words text-lg font-bold leading-8 text-success">{formatToken(token)}</p><p className="mt-2 text-xs text-muted-foreground">This generated sample is not issued by a DisCo and will not work on a meter.</p><button onClick={copyToken} className="btn-primary mt-4 w-full"><KeypadIcon width={18} height={18} /> {tokenCopied ? "Copied demo token" : "Copy demo token"}</button></div> : <div className="mt-5 rounded-xl bg-success/10 p-3 text-left text-xs"><strong>Demo clearance receipt only.</strong> No postpaid bill payment was sent to the DisCo.</div>}
           </div>
           {token && <div className="glass-card p-4"><p className="text-sm font-extrabold">Punch into your CIU</p><ol className="mt-3 space-y-2 text-xs text-muted-foreground"><li><span className="mr-2 font-bold text-primary">01</span> Switch on the customer interface unit.</li><li><span className="mr-2 font-bold text-primary">02</span> Enter the 20 digits exactly as shown.</li><li><span className="mr-2 font-bold text-primary">03</span> Press the blue Enter / OK key and wait for Accepted.</li></ol></div>}
           <SponsorCard variant="banner" />

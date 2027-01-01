@@ -44,35 +44,46 @@ function Dashboard() {
   const { meters } = useSavedMeters();
   const { txns } = useTransactions();
   const [copied, setCopied] = useState<string | null>(null);
+  const [copyError, setCopyError] = useState(false);
 
   const copy = async (token: string) => {
     try {
       await navigator.clipboard.writeText(token);
       setCopied(token);
+      setCopyError(false);
       setTimeout(() => setCopied(null), 1600);
     } catch {
       setCopied(null);
+      setCopyError(true);
     }
   };
 
+  const now = new Date();
   const monthSpend = txns
-    .filter((t) => t.status === "successful" && new Date(t.createdAt).getMonth() === new Date().getMonth())
+    .filter((t) => {
+      const created = new Date(t.createdAt);
+      return (
+        t.status === "successful" &&
+        created.getMonth() === now.getMonth() &&
+        created.getFullYear() === now.getFullYear()
+      );
+    })
     .reduce((sum, t) => sum + t.amount, 0);
 
   return (
     <div className="space-y-5 pb-6">
       <section className="glow-card p-5">
-        <p className="text-xs font-bold uppercase tracking-widest text-primary">This month</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-primary">This month · Demo only</p>
         <p className="mt-1 text-3xl font-black tracking-tight">{naira(monthSpend)}</p>
         <p className="text-xs text-muted-foreground">
-          {txns.filter((t) => t.status === "successful").length} successful recharges ·{" "}
+          {txns.filter((t) => t.status === "successful").length} simulated recharges ·{" "}
           {meters.length} saved meters
         </p>
         <div className="mt-4 grid grid-cols-3 gap-2">
           <Link to="/recharge" className="btn-primary !min-h-[3rem] !text-[0.8rem]">
             <BoltIcon width={18} height={18} /> Buy
           </Link>
-          <Link to="/recharge" search={{ verify: true }} className="btn-ghost !text-[0.8rem]">
+          <Link to="/recharge" className="btn-ghost !text-[0.8rem]">
             <MeterBoxIcon width={18} height={18} /> Verify
           </Link>
           <Link to="/receipts" className="btn-ghost !text-[0.8rem]">
@@ -136,11 +147,11 @@ function Dashboard() {
 
       <section className="space-y-3">
         <h2 className="text-sm font-extrabold uppercase tracking-widest text-muted-foreground">
-          Recent tokens
+            Recent demo tokens
         </h2>
         {txns.filter((t) => t.token).length === 0 ? (
           <p className="glass-card p-4 text-xs text-muted-foreground">
-            Your purchased STS tokens appear here and stay available offline.
+            Simulated tokens appear here. They are not issued by a DisCo and will not vend electricity.
           </p>
         ) : (
           <ul className="space-y-2">
@@ -168,6 +179,7 @@ function Dashboard() {
               ))}
           </ul>
         )}
+        {copyError && <p role="status" className="text-xs text-destructive">Couldn’t copy. Try selecting the demo token instead.</p>}
       </section>
 
       <section className="space-y-3">
